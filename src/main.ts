@@ -13,11 +13,31 @@ const $$ = <T extends Element = HTMLElement>(s: string, r: ParentNode = document
 const clamp = (v: number, a = 0, b = 1) => Math.min(b, Math.max(a, v));
 const html = document.documentElement;
 
-// ?motion=full ignora a emulação de movimento reduzido do navegador de testes.
+// Política de movimento em três níveis:
+// - completo: experiência inteira;
+// - suave: o sistema pede menos movimento (ex.: Windows com "Efeitos de animação" desligado) e o
+//   visitante não escolheu nada; a coreografia guiada pela rolagem continua (é controlada por ele),
+//   mas sem rolagem com inércia nem botões magnéticos;
+// - reduzido: o visitante clicou em "Reduzir movimento" no rodapé; versão estática.
+// ?motion=full força o nível completo (testes visuais).
+const CHAVE_MOV = 'unimedical-movimento';
+const salvo = (() => { try { return localStorage.getItem(CHAVE_MOV); } catch { return null; } })();
 const forcar = new URLSearchParams(location.search).get('motion') === 'full';
-const reduzido = !forcar && matchMedia('(prefers-reduced-motion: reduce)').matches;
+const sistemaReduz = matchMedia('(prefers-reduced-motion: reduce)').matches;
+const nivel: 'completo' | 'suave' | 'reduzido' = forcar ? 'completo' : salvo === 'reduzido' ? 'reduzido' : salvo === 'completo' ? 'completo' : sistemaReduz ? 'suave' : 'completo';
+const reduzido = nivel === 'reduzido';
 html.classList.toggle('movimento', !reduzido);
 html.classList.toggle('movimento-reduzido', reduzido);
+html.classList.add(`movimento-${nivel}`);
+const botaoMov = $('[data-alternar-movimento]');
+if (botaoMov) {
+  botaoMov.textContent = reduzido ? 'Ativar animações' : 'Reduzir movimento';
+  botaoMov.setAttribute('aria-pressed', String(reduzido));
+  botaoMov.addEventListener('click', () => {
+    try { localStorage.setItem(CHAVE_MOV, reduzido ? 'completo' : 'reduzido'); } catch { /* sem armazenamento */ }
+    location.reload();
+  });
+}
 
 /* ---------- Relógio de Brasília ---------- */
 const fmt = new Intl.DateTimeFormat('pt-BR', { timeZone: 'America/Sao_Paulo', hour: '2-digit', minute: '2-digit', second: '2-digit', hourCycle: 'h23' });
@@ -63,7 +83,7 @@ if (anoEl) anoEl.textContent = String(anoAtual);
 
 /* ---------- Rolagem suave ---------- */
 let lenis: Lenis | null = null;
-if (!reduzido) {
+if (nivel === 'completo') {
   lenis = new Lenis({ lerp: 0.085, wheelMultiplier: 0.9 });
   lenis.on('scroll', ScrollTrigger.update);
   gsap.ticker.add((t) => lenis!.raf(t * 1000));
@@ -290,7 +310,7 @@ if (!reduzido) {
   }
 
   // Botões magnéticos (somente mouse).
-  if (matchMedia('(pointer: fine)').matches) {
+  if (nivel === 'completo' && matchMedia('(pointer: fine)').matches) {
     $$('[data-magnetico]').forEach((b) => {
       const xTo = gsap.quickTo(b, 'x', { duration: 0.5, ease: 'power3.out' });
       const yTo = gsap.quickTo(b, 'y', { duration: 0.5, ease: 'power3.out' });
@@ -322,9 +342,10 @@ $$<HTMLAnchorElement>('a[href^="#"]').forEach((a) =>
     const h = a.getAttribute('href')!;
     if (h === '#conteudo') return;
     const alvoEl = destinos[h]?.() ?? $(h);
-    if (!alvoEl || !lenis) return;
+    if (!alvoEl || reduzido) return;
     e.preventDefault();
-    lenis.scrollTo(alvoEl as number | HTMLElement, { duration: 1.6 });
+    if (lenis) lenis.scrollTo(alvoEl as number | HTMLElement, { duration: 1.6 });
+    else scrollTo({ top: typeof alvoEl === 'number' ? alvoEl : (alvoEl as HTMLElement).getBoundingClientRect().top + scrollY });
     history.replaceState(null, '', h);
   }),
 );
