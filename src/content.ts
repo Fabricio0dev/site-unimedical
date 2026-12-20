@@ -6,6 +6,8 @@ export const site = {
   marca: 'UniMedical',
   segmento: 'Clínica médica',
   fundacao: '1984',
+  // Calculado no build; o script atualiza no navegador a cada ano.
+  anosDeHistoria: String(new Date().getFullYear() - 1984),
   regiao: 'Distrito Federal',
   estado: 'Distrito Federal',
   pais: 'Brasil',
@@ -25,6 +27,6 @@ export const site = {
   // o número, porque a Ficha veio marcada como "Teste|Demonstração".
   // Troque para false quando os contatos forem confirmados pela clínica.
   demonstracao: true,
-} as const;
+};
 
 export type Site = typeof site;

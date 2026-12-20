@@ -5,8 +5,9 @@
 Site de página única para clínica médica com atendimento 24 horas no Distrito Federal. Projeto **demonstrativo**: os contatos vieram de uma ficha de teste e não foram verificados.
 
 - **Publicado em:** https://fabricio0dev.github.io/site-unimedical/
-- **Stack:** Vite 8 + TypeScript 5.9 + HTML/CSS puro. Sem framework e sem biblioteca de animação.
-- **Peso:** ≈ 4 KB de HTML, 4 KB de CSS e 3 KB de JS (gzip), mais as fontes do Google Fonts.
+- **Stack:** Vite 8 + TypeScript 5.9 + Three.js (palco 3D) + GSAP/ScrollTrigger/SplitText + Lenis (rolagem suave).
+- **Conceito:** "Um dia inteiro, sempre aberto": um anel 3D de 24 segmentos atravessa o dia com a rolagem (o céu muda do amanhecer à madrugada), vira scanner no Diagnóstico e acende os passos do atendimento.
+- **Peso:** ≈ 70 KB gzip na primeira carga; o 3D (≈ 150 KB gzip) carrega em seguida, sem bloquear o texto. Sem WebGL ou com movimento reduzido, o site mostra um mostrador SVG e todas as seções em leitura normal.
 
 ## Rodar localmente
 
@@ -32,6 +33,8 @@ npm run build
 | Ativar os links reais de WhatsApp, telefone e e-mail | `src/content.ts` → `demonstracao: false` |
 | Textos das seções | `index.html` |
 | Cores, fontes e espaçamentos | `src/styles.css` (variáveis em `:root`) |
+| Coreografia da rolagem (posição do anel e cores do céu por cena) | `src/main.ts`, funções `montarQuadros` e `montarCeu` |
+| Objeto 3D (anel, lente, luzes) | `src/palco.ts` |
 | Envio real do formulário | `src/main.ts`, no comentário `PRODUÇÃO:` dentro do `submit` (por exemplo Formspree, Netlify Forms ou API própria) |
 | Liberar o Google e verificação do Search Console | `site.config.json` (`indexar`, `googleVerification`) |
 | Imagem de compartilhamento (`og:image`) | adicionar `public/og-image.jpg` (1200×630) e a tag no `index.html` |

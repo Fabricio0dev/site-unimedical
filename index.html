@@ -5,7 +5,7 @@
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <title>{{marca}} · Clínica médica 24 horas no {{regiao}}</title>
     <meta name="description" content="{{marca}}: clínica médica com atendimento 24 horas no {{regiao}}. Atendimento e diagnóstico com agilidade, precisão e tecnologia, desde {{fundacao}}." />
-    <meta name="theme-color" content="#F5F3EE" />
+    <meta name="theme-color" content="#F4F2EC" />
     <meta property="og:type" content="website" />
     <meta property="og:locale" content="pt_BR" />
     <meta property="og:title" content="{{marca}} · Atendimento médico 24 horas" />
@@ -14,10 +14,12 @@
     <link rel="icon" type="image/svg+xml" href="%BASE_URL%favicon.svg" />
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-    <link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,300;9..144,400&family=JetBrains+Mono:wght@500&family=Public+Sans:wght@400;500;600&display=swap" rel="stylesheet" />
+    <link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,200;0,9..144,300;0,9..144,400;1,9..144,300&family=JetBrains+Mono:wght@500&family=Public+Sans:wght@400;500;600&display=swap" rel="stylesheet" />
     <!-- noindex, canonical e verificação do Google são inseridos no build por scripts/gerar-seo.mjs, conforme site.config.json -->
   </head>
   <body>
+    <div class="ceu" aria-hidden="true"></div>
+    <canvas class="palco" data-palco aria-hidden="true"></canvas>
     <a class="skip" href="#conteudo">Pular para o conteúdo</a>
 
     <p class="demo-banner" role="note">Projeto demonstrativo · dados de contato de teste, não verificados</p>
@@ -25,16 +27,17 @@
     <header class="topo" data-topo>
       <div class="topo__in">
         <a class="marca" href="#inicio" aria-label="{{marca}}, início">
-          <svg class="marca__icone" viewBox="0 0 32 32" aria-hidden="true"><circle cx="16" cy="16" r="12.5" /><path d="M16 16V7" /><path class="marca__ponteiro" d="M16 16l7 4" /></svg>
+          <svg class="marca__icone" viewBox="0 0 32 32" aria-hidden="true"><circle cx="16" cy="16" r="12.5" /><path d="M16 16V7" /><path class="marca__ponteiro" data-ponteiro-marca d="M16 16l7 4" /></svg>
           <span>{{marca}}</span>
         </a>
         <nav class="nav" aria-label="Principal">
           <a href="#atendimento">Atendimento</a>
           <a href="#diagnostico">Diagnóstico</a>
+          <a href="#como-funciona">Como funciona</a>
           <a href="#historia">História</a>
           <a href="#contato">Contato</a>
         </nav>
-        <button class="btn btn--sinal topo__cta" type="button" data-contato="whatsapp">WhatsApp</button>
+        <button class="btn btn--sinal topo__cta" type="button" data-contato="whatsapp" data-magnetico>WhatsApp</button>
         <button class="topo__menu" type="button" aria-haspopup="dialog" data-abrir-menu>Menu</button>
       </div>
     </header>
@@ -46,8 +49,9 @@
           <ol>
             <li><a href="#atendimento"><span>01</span>Atendimento</a></li>
             <li><a href="#diagnostico"><span>02</span>Diagnóstico</a></li>
-            <li><a href="#historia"><span>03</span>História</a></li>
-            <li><a href="#contato"><span>04</span>Contato</a></li>
+            <li><a href="#como-funciona"><span>03</span>Como funciona</a></li>
+            <li><a href="#historia"><span>04</span>História</a></li>
+            <li><a href="#contato"><span>05</span>Contato</a></li>
           </ol>
         </nav>
         <p class="menu__nota">{{horario}} · {{regiao}}</p>
@@ -57,23 +61,18 @@
     <main id="conteudo">
       <section class="hero" id="inicio" aria-labelledby="titulo">
         <div class="hero__texto">
-          <p class="rotulo">Clínica médica · {{regiao}}</p>
-          <h1 id="titulo" class="hero__titulo">Atendimento médico <em>24 horas</em> no {{regiao}}.</h1>
-          <p class="hero__sub">Desde {{fundacao}}, a {{marca}} atende e diagnostica pacientes com agilidade, precisão e tecnologia.</p>
-          <div class="hero__acoes">
-            <button class="btn btn--sinal" type="button" data-contato="whatsapp">Falar pelo WhatsApp</button>
-            <button class="btn btn--linha" type="button" data-contato="telefone">Ligar agora</button>
+          <p class="rotulo" data-entra>Clínica médica · {{regiao}} · desde {{fundacao}}</p>
+          <h1 id="titulo" class="hero__titulo" data-dividir>Atendimento médico <em>24&nbsp;horas</em> no {{regiao}}.</h1>
+          <p class="hero__sub" data-entra>Desde {{fundacao}}, a {{marca}} atende e diagnostica pacientes com agilidade, precisão e tecnologia.</p>
+          <div class="hero__acoes" data-entra>
+            <button class="btn btn--sinal" type="button" data-contato="whatsapp" data-magnetico>Falar pelo WhatsApp</button>
+            <button class="btn btn--linha" type="button" data-contato="telefone" data-magnetico>Ligar agora</button>
           </div>
-          <ul class="fatos" aria-label="Resumo">
-            <li><strong>24h</strong><span>todos os dias</span></li>
-            <li><strong>{{fundacao}}</strong><span>ano de fundação</span></li>
-            <li><strong>DF</strong><span>{{regiao}}</span></li>
-          </ul>
+          <p class="agora" data-entra aria-live="polite"><i aria-hidden="true"></i><strong>Aberto agora</strong> · <span data-hora>--:--</span> em Brasília</p>
         </div>
 
-        <figure class="relogio" aria-labelledby="relogio-legenda">
-          <svg class="relogio__svg" viewBox="0 0 400 400" role="img" aria-labelledby="relogio-titulo">
-            <title id="relogio-titulo">Mostrador de 24 horas com a hora atual de Brasília</title>
+        <figure class="relogio" aria-hidden="true">
+          <svg class="relogio__svg" viewBox="0 0 400 400">
             <circle class="relogio__aro" cx="200" cy="200" r="184" />
             <circle class="relogio__aberto" cx="200" cy="200" r="164" pathLength="100" />
             <g class="relogio__marcas" data-marcas></g>
@@ -83,62 +82,85 @@
             </g>
             <circle class="relogio__centro" cx="200" cy="200" r="9" />
           </svg>
-          <figcaption id="relogio-legenda" class="relogio__legenda" aria-live="polite">
-            <span class="relogio__status"><i aria-hidden="true"></i>Aberto agora</span>
-            <span class="relogio__hora"><span data-hora>--:--</span> · horário de Brasília</span>
-          </figcaption>
         </figure>
+
+        <p class="hero__rolar" aria-hidden="true"><span>Role para atravessar um dia inteiro</span><i></i></p>
       </section>
 
-      <section class="capitulo capitulo--24" id="atendimento" aria-labelledby="t-24">
-        <p class="numeral" aria-hidden="true">24h</p>
-        <div class="capitulo__texto revelar">
-          <p class="rotulo">01 · Atendimento</p>
-          <h2 id="t-24">Portas abertas a qualquer hora.</h2>
-          <p>A {{marca}} funciona {{horario}}. De madrugada, no fim de semana ou num feriado, há atendimento médico à sua espera no {{regiao}}.</p>
+      <div class="letreiro" aria-hidden="true">
+        <div class="letreiro__trilho">
+          <span>Aberto agora</span><b>✳</b><span>24 horas</span><b>✳</b><span>Todos os dias</span><b>✳</b><span>{{regiao}}</span><b>✳</b><span>Desde {{fundacao}}</span><b>✳</b>
+          <span>Aberto agora</span><b>✳</b><span>24 horas</span><b>✳</b><span>Todos os dias</span><b>✳</b><span>{{regiao}}</span><b>✳</b><span>Desde {{fundacao}}</span><b>✳</b>
+        </div>
+      </div>
+
+      <section class="dia cena" id="atendimento" aria-labelledby="t-24">
+        <div class="cena__in">
+          <p class="dia__hora" aria-hidden="true"><span data-dia-hora>00</span><small>h</small></p>
+          <div class="dia__cab">
+            <p class="rotulo">01 · Atendimento</p>
+            <h2 id="t-24" data-dividir>Portas abertas a qualquer hora.</h2>
+          </div>
+          <ol class="dia__fases">
+            <li data-fase><span class="quando">06h · Amanhecer</span><p>Antes de o trânsito começar, a clínica já está atendendo.</p></li>
+            <li data-fase><span class="quando">12h · Meio-dia</span><p>No meio do dia, no intervalo do trabalho, as portas estão abertas.</p></li>
+            <li data-fase><span class="quando">18h · Fim de tarde</span><p>Depois do expediente, ainda há atendimento médico à sua espera.</p></li>
+            <li data-fase><span class="quando">03h · Madrugada</span><p>Quando a cidade dorme, a {{marca}} continua acordada.</p></li>
+            <li data-fase class="dia__fim"><span class="quando">24 horas · Todos os dias</span><p>De madrugada, no fim de semana ou num feriado: a {{marca}} funciona {{horario}} no {{regiao}}.</p></li>
+          </ol>
+          <div class="cena__barra" aria-hidden="true"><i data-barra-dia></i></div>
         </div>
       </section>
 
-      <section class="faixa-escura" id="diagnostico" aria-labelledby="t-diag">
-        <div class="diag">
-          <div class="diag__visual" aria-hidden="true">
-            <div class="diag__grade"></div>
-            <div class="diag__varredura"></div>
-          </div>
-          <div class="diag__texto revelar">
-            <p class="rotulo rotulo--claro">02 · Diagnóstico</p>
-            <h2 id="t-diag">Rapidez e precisão, apoiadas em tecnologia.</h2>
+      <section class="diag cena" id="diagnostico" aria-labelledby="t-diag">
+        <div class="cena__in">
+          <div class="diag__texto">
+            <p class="rotulo">02 · Diagnóstico</p>
+            <h2 id="t-diag" data-dividir>Rapidez e precisão, apoiadas em tecnologia.</h2>
             <p>Tratamos e diagnosticamos com agilidade, usando recursos tecnológicos para chegar à informação certa no menor tempo possível, sem abrir mão do cuidado.</p>
+            <ul class="camadas">
+              <li data-camada><b>Agilidade</b><span>Do primeiro contato ao atendimento, sem espera desnecessária.</span></li>
+              <li data-camada><b>Precisão</b><span>Cada informação analisada com atenção para orientar a conduta certa.</span></li>
+              <li data-camada><b>Tecnologia</b><span>Recursos tecnológicos a serviço do diagnóstico.</span></li>
+            </ul>
             <!-- PENDENTE: listar especialidades, exames e equipamentos reais informados pela clínica -->
           </div>
+          <div class="hud" aria-hidden="true">
+            <p>Varredura</p>
+            <p class="hud__num"><span data-varredura>000</span>%</p>
+            <p data-hud-estado>Aguardando</p>
+          </div>
         </div>
       </section>
 
-      <section class="passos" aria-labelledby="t-passos">
-        <div class="passos__cab revelar">
-          <p class="rotulo">03 · Como funciona</p>
-          <h2 id="t-passos">Do primeiro contato à orientação.</h2>
+      <section class="passos cena" id="como-funciona" aria-labelledby="t-passos">
+        <div class="cena__in">
+          <div class="passos__cab">
+            <p class="rotulo">03 · Como funciona</p>
+            <h2 id="t-passos" data-dividir>Do primeiro contato à orientação.</h2>
+          </div>
+          <ol class="passos__lista">
+            <li data-passo><span class="passos__n">01</span><div><h3>Contato</h3><p>Fale pelo WhatsApp, por telefone ou pelo formulário, a qualquer hora.</p></div></li>
+            <li data-passo><span class="passos__n">02</span><div><h3>Atendimento</h3><p>Você é recebido e avaliado pela equipe médica da clínica.</p></div></li>
+            <li data-passo><span class="passos__n">03</span><div><h3>Diagnóstico e orientação</h3><p>Exames e condutas são definidos pelo médico, com explicação clara dos próximos passos.</p></div></li>
+          </ol>
         </div>
-        <ol class="passos__lista">
-          <li class="revelar"><span class="passos__n">01</span><h3>Contato</h3><p>Fale pelo WhatsApp, por telefone ou pelo formulário, a qualquer hora.</p></li>
-          <li class="revelar"><span class="passos__n">02</span><h3>Atendimento</h3><p>Você é recebido e avaliado pela equipe médica da clínica.</p></li>
-          <li class="revelar"><span class="passos__n">03</span><h3>Diagnóstico e orientação</h3><p>Exames e condutas são definidos pelo médico, com explicação clara dos próximos passos.</p></li>
-        </ol>
       </section>
 
-      <section class="capitulo capitulo--1984" id="historia" aria-labelledby="t-hist">
-        <p class="numeral" aria-hidden="true">{{fundacao}}</p>
-        <div class="capitulo__texto revelar">
+      <section class="hist" id="historia" aria-labelledby="t-hist">
+        <p class="hist__ano" aria-hidden="true" data-ano-contador>{{fundacao}}</p>
+        <div class="hist__texto">
           <p class="rotulo">04 · História</p>
-          <h2 id="t-hist">Uma clínica construída sobre o mesmo propósito desde {{fundacao}}.</h2>
-          <p>Fundada em {{fundacao}}, a {{marca}} nasceu para atender as pessoas de forma rápida, precisa e com a tecnologia disponível na medicina, e mantém esse compromisso até hoje.</p>
+          <h2 id="t-hist" data-dividir>Desde {{fundacao}}, o mesmo propósito.</h2>
+          <p>Fundada em {{fundacao}}, a {{marca}} nasceu para atender as pessoas de forma rápida e precisa, com a tecnologia disponível na medicina, e mantém esse compromisso até hoje.</p>
+          <p class="hist__anos"><strong data-anos>{{anosDeHistoria}}</strong> anos de atendimento</p>
         </div>
       </section>
 
       <section class="contato" id="contato" aria-labelledby="t-contato">
-        <div class="contato__info revelar">
+        <div class="contato__info">
           <p class="rotulo">05 · Contato</p>
-          <h2 id="t-contato">Fale com a clínica.</h2>
+          <h2 id="t-contato" data-dividir>Fale com a clínica.</h2>
           <p class="aviso-emergencia" role="note"><strong>Emergência?</strong> Em risco imediato à vida, ligue <a href="tel:192">192 (SAMU)</a>. Não use o formulário para emergências.</p>
           <dl class="canais">
             <div><dt>WhatsApp</dt><dd><button class="link" type="button" data-contato="whatsapp">{{whatsappExibicao}}</button></dd></div>
@@ -149,8 +171,7 @@
             <div><dt>Local</dt><dd>{{enderecoCompleto}} <span class="pendente">(endereço completo a informar)</span></dd></div>
           </dl>
         </div>
-
-        <form class="form revelar" novalidate data-form aria-labelledby="t-form">
+        <form class="form" novalidate data-form aria-labelledby="t-form">
           <h3 id="t-form">Envie uma mensagem</h3>
           <div class="campo">
             <label for="f-nome">Nome completo</label>
@@ -188,7 +209,7 @@
             <label for="f-lgpd">Concordo com o uso destes dados apenas para retorno do contato, conforme a <button class="link" type="button" data-abrir-privacidade>nota de privacidade</button>.</label>
             <p class="erro" id="e-lgpd" aria-live="polite"></p>
           </div>
-          <button class="btn btn--sinal" type="submit">Enviar mensagem</button>
+          <button class="btn btn--sinal" type="submit" data-magnetico>Enviar mensagem</button>
           <div class="form__resultado" data-resultado tabindex="-1" hidden>
             <p><strong>Dados validados · modo demonstração.</strong> Nenhuma mensagem foi enviada: este formulário ainda não está ligado a um serviço de envio.</p>
             <button class="link" type="button" data-limpar>Limpar formulário</button>

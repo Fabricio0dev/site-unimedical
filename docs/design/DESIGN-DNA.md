@@ -127,3 +127,21 @@ Situação `baseline-first-project`: não há projetos ativos, logo **não há p
   - sem serviços, sem CTAs e sem materiais de marca.
   Por isso, os links reais de contato ficam em **modo demonstrativo**.
 - **Responsável técnico médico (nome e CRM):** é obrigatório na publicidade de clínicas e está ausente. Há um espaço sinalizado no rodapé.
+
+---
+
+## Revisão 2 (2026-12-20): versão cinematográfica
+
+A primeira versão (página estática com mostrador SVG) foi **reprovada pelo operador** por falta de movimento e de diferenciação. Nova direção:
+
+- **Conceito:** "Um dia inteiro, sempre aberto". Um anel 3D (Three.js) de 24 segmentos, um por hora, é o protagonista.
+- **Cenas (rolagem com GSAP ScrollTrigger + Lenis):**
+  1. Hero: o anel acende as 24 horas na abertura; a hora atual de Brasília pulsa em laranja.
+  2. Atendimento (cena fixada): a rolagem atravessa um dia; o contador vai de 00h a 24h, os segmentos acendem e o céu passa por amanhecer, meio-dia, fim de tarde e madrugada.
+  3. Diagnóstico (fixada, noite): o anel vira de lado e se torna um scanner; uma lente de vidro o atravessa e abre camadas internas (Agilidade, Precisão, Tecnologia); painel de varredura 0–100%.
+  4. Como funciona (fixada): o anel se divide em três arcos de 8 horas, um por passo.
+  5. História: o anel se deita e recua; o ano conta de 1984 até o ano atual.
+  6. Contato: o anel se afasta para o canto; formulário em vidro fosco.
+- **Microinterações:** títulos com máscara por linha (SplitText), letreiro que acelera e inclina com a velocidade da rolagem, botões magnéticos, paralaxe do ponteiro, ponteiro do logotipo que gira com o progresso da página.
+- **Diferença em relação ao VÉRTICE:** paleta que muda com a hora (claro → escuro → claro), objeto circular e "relógio" em vez de monólito, e coreografia de céu em vez de vista explodida.
+- **Fallbacks:** sem WebGL ou com `prefers-reduced-motion`, não há cenas fixadas; aparece o mostrador SVG e todo o conteúdo fica em leitura normal.
