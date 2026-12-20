@@ -1,6 +1,6 @@
 {
   "schemaVersion": "1.0.0",
-  "recordRevision": 1,
+  "recordRevision": 2,
   "projectId": "001-unimedical",
   "slug": "unimedical",
   "clientLabel": "UniMedical (cliente de teste/demonstração)",
@@ -168,12 +168,23 @@
     "notes": "Sem materiais de marca; 2 slots de foto pendentes em assets-README.md."
   },
   "performanceAccessibilitySummary": {
-    "viewportsTested": [],
-    "motionModesTested": [],
+    "viewportsTested": [
+      "1920x1080",
+      "1440x900",
+      "768x1024",
+      "390x844",
+      "375x812"
+    ],
+    "motionModesTested": [
+      "full",
+      "reduced"
+    ],
     "fallbackTested": null,
-    "buildPassed": null,
+    "buildPassed": true,
     "knownLimitations": [
-      "Preenchido após os testes (fase 8)."
+      "Sem teste em aparelho real nem medição de FPS",
+      "Opções 1 e 2 simuladas por build, não executadas de ponta a ponta",
+      "Contatos em modo demonstração (Ficha de teste)"
     ]
   },
   "sivuAudit": {
@@ -189,6 +200,15 @@
       "date": "2026-12-20",
       "reason": "Criação antes da implementação.",
       "changedFields": [],
+      "author": "Claude Code (prompt mestre v1.1.0)"
+    },
+    {
+      "revision": 2,
+      "date": "2026-12-20",
+      "reason": "Resultados de testes e publicação registrados.",
+      "changedFields": [
+        "performanceAccessibilitySummary"
+      ],
       "author": "Claude Code (prompt mestre v1.1.0)"
     }
   ]
