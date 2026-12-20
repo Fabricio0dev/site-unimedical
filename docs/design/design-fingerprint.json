@@ -1,0 +1,195 @@
+{
+  "schemaVersion": "1.0.0",
+  "recordRevision": 1,
+  "projectId": "001-unimedical",
+  "slug": "unimedical",
+  "clientLabel": "UniMedical (cliente de teste/demonstração)",
+  "segment": "Clínica médica",
+  "createdAt": "2026-12-20",
+  "updatedAt": "2026-12-20",
+  "status": "active",
+  "supersededBy": null,
+  "projectPath": "Documentos/Arquivo Business - Site/Cliente Teste 01/site-unimedical",
+  "dimensions": {
+    "conceito_criativo": {
+      "summary": "Portas abertas a qualquer hora: mostrador 24h ao vivo como prova central",
+      "tags": [
+        "tempo-real",
+        "disponibilidade"
+      ]
+    },
+    "direcao_de_arte": {
+      "summary": "Clara, quente, editorial-clínica, sem fotografia",
+      "tags": [
+        "claro",
+        "editorial",
+        "tipografico"
+      ]
+    },
+    "arquitetura_visual": {
+      "summary": "Fluxo vertical natural com capítulos monumentais alternados",
+      "tags": [
+        "fluxo-vertical",
+        "capitulos"
+      ]
+    },
+    "composicao_do_hero": {
+      "summary": "Split assimétrico texto + instrumento (mostrador 24h)",
+      "tags": [
+        "split",
+        "instrumento",
+        "ferramenta-integrada"
+      ]
+    },
+    "layout": {
+      "summary": "Colunas 7/5 no desktop, empilhamento no mobile",
+      "tags": [
+        "assimetrico"
+      ]
+    },
+    "grid": {
+      "summary": "12 colunas, margens largas, alinhamento à esquerda",
+      "tags": [
+        "12-col"
+      ]
+    },
+    "tipografia": {
+      "summary": "Fraunces display + Public Sans corpo + JetBrains Mono dados",
+      "tags": [
+        "serifa-optica",
+        "sans",
+        "mono"
+      ]
+    },
+    "paleta": {
+      "summary": "Papel quente, tinta verde-escura, sinal verde, pulso laranja",
+      "tags": [
+        "claro",
+        "quente"
+      ]
+    },
+    "fotografia": {
+      "summary": "Ausente; slots pendentes sinalizados",
+      "tags": [
+        "ausente"
+      ]
+    },
+    "videos": {
+      "summary": "Ausentes",
+      "tags": [
+        "ausente"
+      ]
+    },
+    "elementos_3d": {
+      "summary": "Ausentes",
+      "tags": [
+        "ausente"
+      ]
+    },
+    "estrategia_de_animacoes": {
+      "summary": "CSS + IntersectionObserver, serena, sem biblioteca",
+      "tags": [
+        "css",
+        "serena"
+      ]
+    },
+    "comportamento_de_rolagem": {
+      "summary": "Rolagem nativa, sem pin nem scrub",
+      "tags": [
+        "nativa"
+      ]
+    },
+    "navegacao": {
+      "summary": "Barra mínima, menu em dialog, barra de ação fixa no mobile",
+      "tags": [
+        "top-bar",
+        "spa",
+        "dock-mobile"
+      ]
+    },
+    "microinteracoes": {
+      "summary": "Ponteiro em tempo real, máscara, modais demonstrativos",
+      "tags": [
+        "tempo-real",
+        "formulario"
+      ]
+    },
+    "sequencia_das_secoes": {
+      "summary": "Hero-ferramenta, 24h, Diagnóstico, Passos, 1984, Contato",
+      "tags": [
+        "ferramenta-primeiro"
+      ]
+    },
+    "experiencia_mobile": {
+      "summary": "Mostrador compacto no topo + barra de ação fixa inferior",
+      "tags": [
+        "dock",
+        "compacto"
+      ]
+    },
+    "ritmo_visual_e_narrativa": {
+      "summary": "Alternância silêncio (numerais) e informação curta",
+      "tags": [
+        "silencio",
+        "monumental"
+      ]
+    }
+  },
+  "paletteTokens": {
+    "background": "#F5F3EE",
+    "surface": "#ECE8DF",
+    "textPrimary": "#15211D",
+    "textSecondary": "#4A5550",
+    "accent": "#0B6E55",
+    "pulse": "#B23A0A"
+  },
+  "typographyTokens": {
+    "display": "Fraunces 300/400",
+    "body": "Public Sans 400/500/600",
+    "accent": "JetBrains Mono 500"
+  },
+  "techStack": [
+    "Vite 8",
+    "TypeScript 5.9",
+    "HTML/CSS puro",
+    "scripts/gerar-seo.mjs",
+    "GitHub Actions + Pages",
+    "netlify.toml"
+  ],
+  "signatureInteractions": [
+    "Mostrador 24h ao vivo (America/Sao_Paulo)",
+    "Barra de ação fixa no mobile",
+    "Formulário com modo demonstração honesto"
+  ],
+  "mediaReferencesSummary": {
+    "photos": 0,
+    "videos": 0,
+    "models3d": 0,
+    "notes": "Sem materiais de marca; 2 slots de foto pendentes em assets-README.md."
+  },
+  "performanceAccessibilitySummary": {
+    "viewportsTested": [],
+    "motionModesTested": [],
+    "fallbackTested": null,
+    "buildPassed": null,
+    "knownLimitations": [
+      "Preenchido após os testes (fase 8)."
+    ]
+  },
+  "sivuAudit": {
+    "archiveStatus": "baseline-first-project",
+    "libraryAccessible": true,
+    "comparedAgainst": [],
+    "minScore": null,
+    "notes": "Biblioteca vazia. Localizada fora da ordem de busca do prompt (ver DESIGN-DNA §14). Registro na biblioteca pendente de decisão do operador (Ficha de teste)."
+  },
+  "revisionHistory": [
+    {
+      "revision": 1,
+      "date": "2026-12-20",
+      "reason": "Criação antes da implementação.",
+      "changedFields": [],
+      "author": "Claude Code (prompt mestre v1.1.0)"
+    }
+  ]
+}
