@@ -3,28 +3,8 @@
 // O estado é controlado de fora (coreografia por rolagem em main.ts); aqui só se amortece e desenha.
 import * as THREE from 'three';
 import { RoomEnvironment } from 'three/examples/jsm/environments/RoomEnvironment.js';
-
-export const CHAVES = [
-  'ax', 'ay', 'px', 'py', 'pz', 'esc', // anel: rotação, posição (fração da meia-largura/altura), escala
-  'acesas', 'todas', 'dest', 'gm', 'grupo', // segmentos: quantos acesos, brilho geral, hora atual, modo grupos
-  'lx', 'ly', 'lesc', 'abre', 'feixe', // lente, abertura do núcleo, feixe do scanner
-  'giro', // flutuação ociosa
-] as const;
-export type Chave = (typeof CHAVES)[number];
-export type Estado = Record<Chave, number>;
-
-export interface Extra {
-  escuro: number; // 0 = céu claro, 1 = noite
-  hora: number; // hora atual de Brasília (0–23)
-  mx: number; // ponteiro -1..1
-  my: number;
-  rol: number; // progresso da página 0..1
-}
-
-export interface Palco {
-  atualizar(alvo: Estado, extra: Extra, dt: number): void;
-  redimensionar(): void;
-}
+import { CHAVES, type Estado, type Extra, type Palco } from './estado';
+import { ceder, criarNitidez, placaServe } from './nitidez';
 
 const clamp = (v: number, a = 0, b = 1) => Math.min(b, Math.max(a, v));
 
@@ -42,14 +22,24 @@ function fibonacci(n: number, r: number) {
   return g;
 }
 
-export function criarPalco(canvas: HTMLCanvasElement, movel: boolean): Palco | null {
+/**
+ * Monta a cena em etapas curtas (num celular lento, montar tudo de uma vez congelava a abertura).
+ * Devolve null sem placa 3D. `perdeu(volta)`: a placa caiu (volta = pode tentar de novo) ou não deu conta.
+ */
+export async function criarPalco(canvas: HTMLCanvasElement, movel: boolean, perdeu: (volta: boolean) => void): Promise<Palco | null> {
   let renderer: THREE.WebGLRenderer;
   try {
     renderer = new THREE.WebGLRenderer({ canvas, antialias: true, alpha: true, powerPreference: 'high-performance' });
   } catch {
     return null;
   }
-  renderer.setPixelRatio(Math.min(window.devicePixelRatio, movel ? 1.5 : 1.75));
+  const gl = renderer.getContext();
+  if (!placaServe(gl)) { renderer.dispose(); renderer.forceContextLoss(); return null; }
+  const maximo = Math.min(window.devicePixelRatio, movel ? 1.5 : 1.75);
+  renderer.setPixelRatio(maximo);
+  const encerrar = (volta: boolean) => { perdeu(volta); renderer.dispose(); };
+  const nitidez = criarNitidez(gl, maximo, (e) => renderer.setPixelRatio(e), () => encerrar(false));
+  canvas.addEventListener('webglcontextlost', (e) => { e.preventDefault(); encerrar(true); }, { once: true });
   renderer.outputColorSpace = THREE.SRGBColorSpace;
   renderer.toneMapping = THREE.ACESFilmicToneMapping;
   renderer.toneMappingExposure = 1.05;
@@ -57,7 +47,19 @@ export function criarPalco(canvas: HTMLCanvasElement, movel: boolean): Palco | n
 
   const cena = new THREE.Scene();
   const pmrem = new THREE.PMREMGenerator(renderer);
-  cena.environment = pmrem.fromScene(new RoomEnvironment(), 0.04).texture;
+  // A sala que dá os reflexos é preparada pela placa em segundo plano, nas mesmas condições em que será desenhada.
+  const sala = new RoomEnvironment(), rascunho = new THREE.WebGLRenderTarget(4, 4, { type: THREE.HalfFloatType });
+  renderer.setRenderTarget(rascunho);
+  renderer.toneMapping = THREE.NoToneMapping;
+  const salaPronta = renderer.compileAsync(sala, new THREE.PerspectiveCamera(90, 1, 0.1, 100));
+  renderer.setRenderTarget(null);
+  renderer.toneMapping = THREE.ACESFilmicToneMapping;
+  await salaPronta;
+  await ceder();
+  cena.environment = pmrem.fromScene(sala, 0.04).texture;
+  pmrem.dispose();
+  rascunho.dispose();
+  await ceder();
   cena.environmentIntensity = 0.6;
   const cam = new THREE.PerspectiveCamera(35, 1, 0.1, 100);
   cam.position.set(0, 0, 12);
@@ -94,6 +96,8 @@ export function criarPalco(canvas: HTMLCanvasElement, movel: boolean): Palco | n
     anel.add(m);
     segs.push({ m, mat, ang: (a0 + a1) / 2, g: 0, o: 0 });
   }
+
+  await ceder();
 
   const matFino = new THREE.MeshBasicMaterial({ color: 0x13201c, transparent: true, opacity: 0.5 });
   anel.add(new THREE.Mesh(new THREE.TorusGeometry(1.57, 0.009, 8, 180), matFino));
@@ -143,6 +147,8 @@ export function criarPalco(canvas: HTMLCanvasElement, movel: boolean): Palco | n
   );
   anel.add(feixe);
 
+  await ceder();
+
   /* ---------- Lente de vidro com núcleo em camadas ---------- */
   const lente = new THREE.Group();
   raiz.add(lente);
@@ -169,6 +175,8 @@ export function criarPalco(canvas: HTMLCanvasElement, movel: boolean): Palco | n
     new THREE.Points(fibonacci(520, 0.88), new THREE.PointsMaterial({ color: 0xff7a3d, size: 0.028, transparent: true, depthWrite: false })),
   ];
   camadas.forEach((c) => nucleo.add(c));
+
+  await ceder();
 
   /* ---------- Poeira de luz ---------- */
   const nPo = movel ? 220 : 460;
@@ -200,6 +208,7 @@ export function criarPalco(canvas: HTMLCanvasElement, movel: boolean): Palco | n
   redimensionar();
 
   function atualizar(alvo: Estado, x: Extra, dt: number) {
+    nitidez.quadro(performance.now());
     t += dt;
     const k = iniciado ? 1 - Math.exp(-dt * 5.5) : 1;
     for (const c of CHAVES) C[c] = iniciado ? C[c] + (alvo[c] - C[c]) * k : alvo[c];
@@ -280,5 +289,8 @@ export function criarPalco(canvas: HTMLCanvasElement, movel: boolean): Palco | n
     renderer.render(cena, cam);
   }
 
-  return { atualizar, redimensionar };
+  // A lente e o feixe começam escondidos: tudo visível na preparação, para nada travar quando aparecerem na rolagem.
+  await renderer.compileAsync(cena, cam);
+  nitidez.comecar(() => renderer.render(cena, cam));
+  return { atualizar, redimensionar, pausar: nitidez.pausar };
 }

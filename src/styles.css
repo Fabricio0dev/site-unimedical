@@ -125,7 +125,7 @@ button { font: inherit; }
 /* ---------- Cenas fixadas (comuns) ---------- */
 .cena { position: relative; }
 .cena__in { position: relative; max-width: var(--max); margin: 0 auto; padding: clamp(4rem, 10vh, 7rem) var(--margem); }
-.movimento .cena { height: 100vh; height: 100svh; overflow: hidden; }
+.movimento .cena { position: sticky; top: 0; height: 100vh; height: 100svh; overflow: hidden; }
 .movimento .cena__in { height: 100%; padding-top: calc(var(--topo) + clamp(1.5rem, 5vh, 3.5rem)); padding-bottom: clamp(2rem, 6vh, 4rem); }
 .cena h2 { font-size: clamp(2.3rem, 4.6vw, 4.4rem); }
 .cena p { color: var(--fg-2); }

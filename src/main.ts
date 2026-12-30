@@ -4,7 +4,7 @@ import { ScrollTrigger } from 'gsap/ScrollTrigger';
 import { SplitText } from 'gsap/SplitText';
 import Lenis from 'lenis';
 import { site } from './content';
-import type { Estado, Palco } from './palco';
+import type { Estado, Palco } from './estado';
 
 gsap.registerPlugin(ScrollTrigger, SplitText);
 
@@ -95,9 +95,17 @@ const vh = () => window.innerHeight;
 let stDia: ScrollTrigger | null = null, stDiag: ScrollTrigger | null = null, stPassos: ScrollTrigger | null = null;
 let stHist: ScrollTrigger | null = null, stCont: ScrollTrigger | null = null;
 if (!reduzido) {
-  stDia = ScrollTrigger.create({ trigger: '#atendimento', start: 'top top', end: () => `+=${vh() * 3.4}`, pin: true, anticipatePin: 1 });
-  stDiag = ScrollTrigger.create({ trigger: '#diagnostico', start: 'top top', end: () => `+=${vh() * 2.6}`, pin: true, anticipatePin: 1 });
-  stPassos = ScrollTrigger.create({ trigger: '#como-funciona', start: 'top top', end: () => `+=${vh() * 2.2}`, pin: true, anticipatePin: 1 });
+  // A cena fica presa com `position: sticky`, não por JavaScript: em celular lento ela não treme na rolagem.
+  const prender = (seletor: string, telas: number) => {
+    const cena = $(seletor)!, trilho = document.createElement('div');
+    trilho.style.height = `${(1 + telas) * 100}svh`;
+    cena.before(trilho);
+    trilho.append(cena);
+    return ScrollTrigger.create({ trigger: trilho, start: 'top top', end: () => `+=${trilho.offsetHeight - cena.offsetHeight}` });
+  };
+  stDia = prender('#atendimento', 3.4);
+  stDiag = prender('#diagnostico', 2.6);
+  stPassos = prender('#como-funciona', 2.2);
   stHist = ScrollTrigger.create({ trigger: '#historia', start: 'top bottom', end: 'bottom top' });
   stCont = ScrollTrigger.create({ trigger: '#contato', start: 'top bottom', end: 'bottom bottom' });
 }
@@ -186,7 +194,8 @@ const ceuAtual: Record<string, number> = plano(TONS.papel);
 let ceuAssinatura = '';
 function aplicarCeu(y: number) {
   interpolar(ceu, y, ceuAtual);
-  const c = (k: string) => `rgb(${Math.round(ceuAtual[k + 0])} ${Math.round(ceuAtual[k + 1])} ${Math.round(ceuAtual[k + 2])})`;
+  // De 3 em 3 tons: o olho não percebe, e a página recalcula as cores bem menos vezes durante a rolagem.
+  const c = (k: string) => `rgb(${[0, 1, 2].map((i) => Math.min(255, Math.round(ceuAtual[k + i] / 3) * 3)).join(' ')})`;
   const ass = `${c('a')}|${c('b')}|${c('fg')}|${c('ac')}`;
   if (ass === ceuAssinatura) return;
   ceuAssinatura = ass;
@@ -249,15 +258,36 @@ if (!reduzido) {
     ponteiro.x = (e.clientX / innerWidth) * 2 - 1;
     ponteiro.y = (e.clientY / innerHeight) * 2 - 1;
   }, { passive: true });
-  const canvas = $<HTMLCanvasElement>('[data-palco]')!;
-  import('./palco')
-    .then(({ criarPalco }) => {
-      palco = criarPalco(canvas, innerWidth < 768);
-      if (!palco) { html.classList.add('sem-3d'); return; }
-      html.classList.add('com-3d');
-      gsap.to(intro, { v: 1, duration: 2.4, ease: 'power2.inOut', delay: 0.2 });
-    })
-    .catch(() => html.classList.add('sem-3d'));
+  let canvas = $<HTMLCanvasElement>('[data-palco]')!, voltas = 0;
+  /** Um canvas só aceita um tipo de desenho: cada troca usa um novo. */
+  const canvasNovo = () => { const novo = canvas.cloneNode() as HTMLCanvasElement; canvas.replaceWith(novo); canvas = novo; return novo; };
+  const mostrar = (p: Palco) => {
+    palco = p;
+    html.classList.add('com-3d');
+    if (!intro.v) gsap.to(intro, { v: 1, duration: 2.4, ease: 'power2.inOut', delay: 0.2 });
+  };
+  // Sem placa 3D, ou se ela não der conta: a mesma coreografia desenhada em Canvas 2D.
+  const reserva = () => import('./reserva').then(({ criarReserva }) => mostrar(criarReserva(canvasNovo())));
+  const perdeu = (volta: boolean) => {
+    palco = null;
+    reserva();
+    if (!volta || voltas++ >= 2) return;
+    const tentar = () => { if (document.hidden) document.addEventListener('visibilitychange', tentar, { once: true }); else setTimeout(() => abrir(true), 1500); };
+    tentar();
+  };
+  /** Na volta, a cena é montada num canvas à parte e só entra quando estiver pronta. */
+  const abrir = async (naVolta = false) => {
+    const { criarPalco } = await import('./palco');
+    const tela = naVolta ? (canvas.cloneNode() as HTMLCanvasElement) : canvas;
+    const p = await criarPalco(tela, innerWidth < 768, perdeu);
+    if (!p) { if (!naVolta) await reserva(); return; }
+    if (naVolta) { canvas.replaceWith(tela); canvas = tela; p.redimensionar(); }
+    mostrar(p);
+  };
+  (new URLSearchParams(location.search).has('fallback') ? reserva() : abrir()).catch((e) => {
+    console.warn('Cena 3D não montada, usando a reserva.', e);
+    reserva().catch(() => html.classList.add('sem-3d'));
+  });
 } else {
   html.classList.add('sem-3d');
 }
@@ -267,7 +297,8 @@ function quadro(_t: number, dms: number) {
   if (!reduzido) {
     aplicarCeu(y);
     atualizarTextos(y);
-    if (palco && quadros.length && !document.hidden) {
+    if (document.hidden) palco?.pausar();
+    else if (palco && quadros.length) {
       interpolar(quadros, y, alvo);
       if (stDia && y < stDia.start) alvo.acesas = Math.min(alvo.acesas, intro.v * 24.4);
       palco.atualizar(alvo, { escuro: ceuAtual.esc, hora: horaAtual, mx: ponteiro.x, my: ponteiro.y, rol: y / (ScrollTrigger.maxScroll(window) || 1) }, Math.min(dms / 1000, 0.05));

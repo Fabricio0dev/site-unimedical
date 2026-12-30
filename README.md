@@ -7,7 +7,9 @@ Site de página única para clínica médica com atendimento 24 horas no Distrit
 - **Publicado em:** https://fabricio0dev.github.io/site-unimedical/
 - **Stack:** Vite 8 + TypeScript 5.9 + Three.js (palco 3D) + GSAP/ScrollTrigger/SplitText + Lenis (rolagem suave).
 - **Conceito:** "Um dia inteiro, sempre aberto": um anel 3D de 24 segmentos atravessa o dia com a rolagem (o céu muda do amanhecer à madrugada), vira scanner no Diagnóstico e acende os passos do atendimento.
-- **Peso:** ≈ 70 KB gzip na primeira carga; o 3D (≈ 150 KB gzip) carrega em seguida, sem bloquear o texto. Sem WebGL ou com movimento reduzido, o site mostra um mostrador SVG e todas as seções em leitura normal.
+- **Peso:** ≈ 70 KB gzip na primeira carga; o 3D (≈ 150 KB gzip) carrega em seguida, sem bloquear o texto. Com movimento reduzido, o site mostra um mostrador SVG e todas as seções em leitura normal.
+- **Celulares lentos:** todos recebem o palco e as animações. O site mede a placa antes de mostrar a cena e ajusta só a nitidez, ao vivo (`src/nitidez.ts`). Sem placa 3D, ou se ela não der conta, a mesma coreografia é desenhada em Canvas 2D (`src/reserva.ts`). Se o celular tirar a placa do site, o 3D volta sozinho.
+- **Testes na URL:** `?diagnostico` mostra um painel com quadros por segundo e nitidez; `?fallback` força a reserva em Canvas 2D; `?placa=fraca` aceita desenho por software.
 
 ## Rodar localmente
 
