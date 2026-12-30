@@ -375,9 +375,15 @@ $$<HTMLAnchorElement>('a[href^="#"]').forEach((a) =>
     const alvoEl = destinos[h]?.() ?? $(h);
     if (!alvoEl || reduzido) return;
     e.preventDefault();
-    if (lenis) lenis.scrollTo(alvoEl as number | HTMLElement, { duration: 1.6 });
-    else scrollTo({ top: typeof alvoEl === 'number' ? alvoEl : (alvoEl as HTMLElement).getBoundingClientRect().top + scrollY });
-    history.replaceState(null, '', h);
+    const ir = () => {
+      if (lenis) lenis.scrollTo(alvoEl as number | HTMLElement, { duration: 1.6 });
+      else scrollTo({ top: typeof alvoEl === 'number' ? alvoEl : (alvoEl as HTMLElement).getBoundingClientRect().top + scrollY });
+      history.replaceState(null, '', h);
+    };
+    // Com o menu aberto a rolagem está travada: só anda depois que ele fecha e a destrava.
+    const janela = a.closest('dialog');
+    if (janela?.open) janela.addEventListener('close', ir, { once: true });
+    else ir();
   }),
 );
 
